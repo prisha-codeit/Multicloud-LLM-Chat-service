@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Multi LLM Chat</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #343541;
+            color: white;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: #202123;
+            padding: 20px;
+        }
+
+        .sidebar h2 {
+            font-size: 18px;
+        }
+
+        /* Chat Area */
+        .chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .msg {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .user {
+            background: #444654;
+        }
+
+        .bot {
+            background: #343541;
+            border: 1px solid #555;
+        }
+
+        /* Input box */
+        .input-area {
+            display: flex;
+            padding: 15px;
+            background: #40414f;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        select {
+            margin-left: 10px;
+            padding: 10px;
+        }
+
+        button {
+            margin-left: 10px;
+            padding: 12px;
+            background: #19c37d;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #14a86c;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>🤖 Multi LLM</h2>
+        <p>Chat with AI</p>
+    </div>
+
+    <!-- Chat -->
+    <div class="chat">
+
+        <div class="messages" id="messages"></div>
+
+        <div class="input-area">
+            <input id="question" placeholder="Type your message...">
+
+            <select id="tone">
+                <option value="formal">Formal</option>
+                <option value="casual">Casual</option>
+            </select>
+
+            <button onclick="sendQuestion()">Send</button>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+async function sendQuestion() {
+    const question = document.getElementById("question").value;
+    const tone = document.getElementById("tone").value;
+
+    if (!question) return;
+
+    const messagesDiv = document.getElementById("messages");
+
+    // Show user message
+    messagesDiv.innerHTML += `
+        <div class="msg user"><b>You:</b> ${question}</div>
+    `;
+
+    document.getElementById("question").value = "";
+
+    try {
+        const response = await fetch("http://127.0.0.1:8000/ask", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ question, tone })
+        });
+
+        const data = await response.json();
+
+        messagesDiv.innerHTML += `
+            <div class="msg bot">
+                <b>ChatGPT:</b><br>${data.chatgpt}<br><br>
+                <b>Gemini:</b><br>${data.gemini}<br><br>
+                <b>Third LLM:</b><br>${data.third_llm}
+            </div>
+        `;
+
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+    } catch (error) {
+        alert("Error! Check console");
+        console.error(error);
+    }
+}
+</script>
+
+</body>
+</html>
